@@ -69,9 +69,19 @@ return function(t, core)
     local waiting = { state = S.WAITING }
     eq(restore.next_pane_state(waiting, { pane_exists = true, agent_running = true }).state, S.ALREADY_RUNNING)
     eq(restore.next_pane_state(waiting, { typed_elsewhere = true, pane_exists = true }).state, S.TYPED_ELSEWHERE)
+    eq(restore.next_pane_state(waiting, { pane_exists = true, rex_resumes = true, at_shell = true, shell = "zsh",
+                                          editor_ready = true, prompt_line = "~ ❯" }).state, S.REX_RESUMES)
     local failed = restore.next_pane_state(waiting, { pane_exists = true, at_shell = true, shell = "sh" })
     eq(failed.state, S.FAILED)
     eq(type(failed.why), "string")
+  end)
+
+  t("rex_resumes: only a chosen record Rex trusts", function(eq)
+    eq(restore.rex_resumes({ records = { { program = "claude", chosen = true, trusted = true } } }), true)
+    eq(restore.rex_resumes({ records = { { program = "claude", chosen = true } } }), false)  -- Rex would ask first
+    eq(restore.rex_resumes({ records = { { program = "claude", trusted = true } } }), false) -- not the one it runs
+    eq(restore.rex_resumes({ records = {} }), false)
+    eq(restore.rex_resumes(nil), false)                                                       -- Rex before 1.0
   end)
 
   t("should_run: a finished restore never runs again", function(eq)

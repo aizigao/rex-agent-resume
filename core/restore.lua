@@ -55,6 +55,18 @@ function M.last_screen_line(screen_text)
   return screen_text:match("([^\n]*)$")
 end
 
+-- Whether Rex starts a program in a pane again by itself after a restart (its
+-- Program Resume, Rex 1.0 and later): one of the pane's records is the one a
+-- restart would use, and Rex trusts it. `reply` is the terminal's
+-- `program_resume_records` reply, or nil from a Rex without Program Resume.
+function M.rex_resumes(reply)
+  if type(reply) ~= "table" or type(reply.records) ~= "table" then return false end
+  for _, record in ipairs(reply.records) do
+    if type(record) == "table" and record.chosen == true and record.trusted == true then return true end
+  end
+  return false
+end
+
 -- The panes to type into after a restart, sorted by block ID, with one pane per
 -- conversation: { { block_id, entry }, ... }. `previous_state` is what the last
 -- server left.
@@ -83,6 +95,7 @@ end
 --
 -- and from waiting or prompt_seen to the other final states:
 --   already_running  the agent runs in the pane already
+--   rex_resumes      Rex starts a program in the pane again itself
 --   typed_elsewhere  another watcher typed it (restore.json says so)
 --   failed           it can't be typed into; `why` says why
 
@@ -91,6 +104,7 @@ M.PANE_STATE = {
   PROMPT_SEEN = "prompt_seen",
   TYPED = "typed",
   ALREADY_RUNNING = "already_running",
+  REX_RESUMES = "rex_resumes",
   TYPED_ELSEWHERE = "typed_elsewhere",
   FAILED = "failed",
 }
@@ -98,6 +112,7 @@ local PANE_STATE = M.PANE_STATE
 
 function M.is_final_pane_state(state_name)
   return state_name == PANE_STATE.TYPED or state_name == PANE_STATE.ALREADY_RUNNING
+    or state_name == PANE_STATE.REX_RESUMES
     or state_name == PANE_STATE.TYPED_ELSEWHERE or state_name == PANE_STATE.FAILED
 end
 
@@ -106,6 +121,7 @@ end
 --   typed_elsewhere  restore.json marks the pane typed by another watcher
 --   pane_exists      the pane is on the server
 --   agent_running    its foreground program is the recorded agent's
+--   rex_resumes      Rex starts a program in it again itself (M.rex_resumes)
 --   at_shell         its foreground is the shell Rex started
 --   shell            that shell's name
 --   editor_ready     the shell's line editor is reading keys
@@ -122,6 +138,7 @@ function M.next_pane_state(pane, look)
   if look.typed_elsewhere then return to(PANE_STATE.TYPED_ELSEWHERE), false end
   if not look.pane_exists then return to(PANE_STATE.WAITING), false end
   if look.agent_running then return to(PANE_STATE.ALREADY_RUNNING), false end
+  if look.rex_resumes then return to(PANE_STATE.REX_RESUMES), false end
   if not look.at_shell then return to(PANE_STATE.WAITING), false end
   if not M.TYPEABLE_SHELLS[look.shell] then
     return to(PANE_STATE.FAILED, { why = "its shell " .. tostring(look.shell) .. " isn't zsh, bash or fish" }), false

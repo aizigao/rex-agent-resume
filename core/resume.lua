@@ -21,8 +21,10 @@ local function notify(watcher, text)
     "display notification " .. applescript_string(text) .. ' with title "rex-agent-resume"' })
 end
 
--- Looks at a pane once, for restore.next_pane_state.
-local function look_at_pane(watcher, pane, entry, typed_on_disk)
+-- Looks at a pane once, for restore.next_pane_state. Only a restore after a
+-- restart asks whether Rex resumes the pane: by hand, Rex's own resume has
+-- already run or failed, and failed resumes aren't retried.
+local function look_at_pane(watcher, pane, entry, typed_on_disk, by_hand)
   local look = { typed_elsewhere = typed_on_disk, pane_exists = pane ~= nil }
   if not pane then return look end
   local process = rex_server.terminal_call(pane, "process")
@@ -30,6 +32,7 @@ local function look_at_pane(watcher, pane, entry, typed_on_disk)
   if not foreground then return look end
   local running = watcher.agents.by_program[shell.program_name(foreground)]
   look.agent_running = running ~= nil and running.name == entry.agent
+  look.rex_resumes = not by_hand and restore.rex_resumes(rex_server.terminal_call(pane, "program_resume_records"))
   look.at_shell = restore.is_at_shell(process)
   look.shell = shell.program_name(foreground)
   if look.at_shell and restore.TYPEABLE_SHELLS[look.shell] then
@@ -119,7 +122,7 @@ function M.run(watcher, last_restore, options)
     for block_id, pane in pairs(panes) do
       if not restore.is_final_pane_state(pane.state) then
         local live_pane = live_panes[block_id]
-        local look = look_at_pane(watcher, live_pane, pane.entry, typed_on_disk[block_id] ~= nil)
+        local look = look_at_pane(watcher, live_pane, pane.entry, typed_on_disk[block_id] ~= nil, by_hand)
         local next_pane, type_now = restore.next_pane_state(pane, look)
         pane.state, pane.prompt_line, pane.why = next_pane.state, next_pane.prompt_line, next_pane.why
         if type_now then
@@ -129,6 +132,9 @@ function M.run(watcher, last_restore, options)
         elseif pane.state == PANE_STATE.ALREADY_RUNNING then
           mark_typed(block_id)
           log(describe(pane) .. " already runs")
+        elseif pane.state == PANE_STATE.REX_RESUMES then
+          mark_typed(block_id)
+          log(describe(pane) .. ": Rex resumes it")
         end
       end
     end
