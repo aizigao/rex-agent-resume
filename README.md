@@ -12,13 +12,15 @@ cd '/Users/you/code/app' && claude --resume 3f2a1b4c-5d6e-4f70-8192-a3b4c5d6e7f8
 
 It works however the agent was started: `claude`, `claude --resume …`, `codex`, `codex resume <id>` or `codex resume <name>`.
 
+Rex 1.0 and later resumes Claude Code itself, so this tool now mostly brings back Codex. It leaves every pane Rex resumes alone (`rex config check` lists what Rex resumes).
+
 ## Requirements
 
 - Rex, with its server restoring your sessions (the default).
 - Claude Code and/or Codex, on the `PATH` of a new shell.
 - `sqlite3` for the best Codex results (macOS includes it).
 
-Tested on macOS with Rex 0.1.0 previews, Claude Code 2.1 and Codex 0.167 to 0.169.
+Tested on macOS with Rex 1.0.1, Claude Code 2.1 and Codex 0.167 to 0.174.
 
 ## Install
 
@@ -38,7 +40,7 @@ rex.bind("shift+cmd+r", "resume_agents")
 
 and run `rex config reload`. A clone elsewhere is loaded with `dofile("/path/to/rex-agent-resume/rex-agent-resume.lua")`.
 
-Don't also run another tool that resumes agents, such as [sshtab](https://github.com/luongnv89/rex-extensions/tree/main/sshtab) (turn off its **Restore Agent Sessions**): both would type each resume command.
+Don't also run another extension that resumes agents, such as [sshtab](https://github.com/luongnv89/rex-extensions/tree/main/sshtab) (turn off its **Restore Agent Sessions**): both would type each resume command.
 
 ## Check that it works
 

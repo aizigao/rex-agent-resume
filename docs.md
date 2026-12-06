@@ -40,6 +40,7 @@ A pane counts as ready when its foreground program is the shell Rex started (zsh
 - A pane is marked before it's typed into, so it's never typed into twice, even if the watcher is replaced mid-restore.
 - A conversation recorded in two panes is resumed in the first only.
 - A pane already running its agent is left alone.
+- A pane that Rex starts a program in again itself is left alone. Rex 1.0 and later does this for programs that report themselves (Program Resume): Claude Code does, Codex 0.174 doesn't yet. Pressing **Resume Agents** doesn't check this, since by then Rex's own resume has run or failed.
 - After 120 seconds the restore is finished: panes that weren't ready are left as they are, and a macOS notification lists them. A finished restore never runs again, even after a config reload.
 - If Rex stops again before a restore finishes (within its 120 seconds), the next server restores that restore's panes too, as well as what it recorded itself.
 
@@ -87,7 +88,7 @@ Start with `watcher.log`. Each pane resumed has a `resumed …` line; anything t
 
 ## Limits
 
-- Developed and tested on macOS 27 with Rex 0.1.0 previews (up to preview.19), Claude Code 2.1 and Codex 0.167 to 0.169. Linux should work, except the failure notifications, which use macOS's `osascript`; it hasn't been tested there.
+- Developed and tested on macOS 27 with Rex 0.1.0 previews and Rex 1.0.1, Claude Code 2.1 and Codex 0.167 to 0.174. Linux should work, except the failure notifications, which use macOS's `osascript`; it hasn't been tested there.
 - Without `sqlite3`, Codex conversations are found from the command line and the tab title only.
 - Agents resume with their default options: flags such as `--model` or a permission mode aren't carried over.
 - Only Claude Code and Codex for now (others can be added: see [Adding an agent](#adding-an-agent)), and only panes running zsh, bash or fish.
