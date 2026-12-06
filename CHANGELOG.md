@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 (2026-12-06)
+
+- Leaves alone a pane that Rex starts a program in again itself (Program Resume, Rex 1.0 and later), so a conversation is never resumed twice. Rex 1.0 resumes Claude Code itself; Codex is still resumed by this tool.
+
 ## 0.1.1 (2026-11-24)
 
 - Fix: when Rex stopped again while a restore was still running, such as a force quit right after a restart, the agents it hadn't finished were lost. The next restart now restores them too.
