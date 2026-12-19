@@ -7,7 +7,7 @@ local core = dofile(root .. "/core/init.lua")
 core.fakes = assert(loadfile(root .. "/test/fakes.lua"))(core)
 local agents, skipped_agents = dofile(root .. "/agents/init.lua")(core)
 for _, problem in ipairs(skipped_agents) do print("FAIL loading agents: " .. problem) end
-local specs = { "recording_spec", "restore_spec", "protocol_spec", "claude_spec", "codex_spec" }
+local specs = { "recording_spec", "restore_spec", "protocol_spec", "claude_spec", "codex_spec", "pi_spec", "pi_bolt_spec" }
 
 -- Counts in a table, not locals: in Rex's Lua, once a pcall inside a test has
 -- caught an error, a closure's later assignments to outer locals are lost.

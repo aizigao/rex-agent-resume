@@ -21,6 +21,8 @@ The watcher looks at every pane when a pane's program changes or a pane closes, 
 | Agent | Where the conversation ID comes from |
 | --- | --- |
 | Claude Code | `~/.claude/sessions/<pid>.json`, which Claude Code writes for each running process. A conversation is recorded once its transcript exists (before its first message there's nothing to resume). |
+| Pi | The conversation's JSONL file in the folder's session directory, `~/.pi/agent/sessions/--<encoded folder>--/`, written since that Pi started; or the one its command line names (`--session`, `--session-id`, `--continue`). Its UUID is resumed with `pi --session <id>`. A custom session directory (`--session-dir`, `PI_CODING_AGENT_SESSION_DIR`) is used when set. If two Pi panes in a folder have both written since starting, the pane isn't guessed (see [Limits](#limits)). |
+| Pi-Bolt | Same session folders and detection as Pi, since Pi-Bolt keeps Pi's sessions. A Pi-Bolt pane is resumed with `pi-bolt --session <id>`, so it comes back as Pi-Bolt. |
 | Codex | Codex doesn't record which process runs which conversation, so it's worked out: the conversations ("threads") in Codex's state database, `~/.codex/state_N.sqlite`, that are in the pane's folder and were written since that Codex started. If two Codex panes share a folder, the conversation name Codex shows in the tab title decides; if it can't, the pane isn't guessed (see [Limits](#limits)). If the database can't be read, it falls back to `codex resume <id>` on the command line, then to the title's name in `~/.codex/session_index.jsonl`. |
 
 When the Rex server stops, it closes the agents a few seconds before it exits. So that doesn't wipe the record, an agent is forgotten only after two 15-second checks in a row don't find it (or at once if its pane is closed).
@@ -72,7 +74,7 @@ In `~/.local/state/rex-agent-resume/` (or `$XDG_STATE_HOME/rex-agent-resume/`), 
 | `watcher.log` | What the watcher did, rotated at 1 MB. |
 | `watcher.pid` | The running watcher's process ID. |
 
-It reads Claude Code's per-process session files, Codex's thread IDs, names and folders, and the panes' titles and last screen line. It checks that a Claude transcript exists without reading it, and reads no prompts and nothing from the agents' environment. Nothing leaves your machine.
+It reads Claude Code's per-process session files, Codex's thread IDs, names and folders, Pi's session files and command lines, and the panes' titles and last screen line. It checks that a Claude transcript exists without reading it, and reads no prompts and nothing from the agents' environment. Nothing leaves your machine.
 
 ## Troubleshooting
 
@@ -91,12 +93,13 @@ Start with `watcher.log`. Each pane resumed has a `resumed …` line; anything t
 - Developed and tested on macOS 27 with Rex 0.1.0 previews and Rex 1.0.1, Claude Code 2.1 and Codex 0.167 to 0.174. Linux should work, except the failure notifications, which use macOS's `osascript`; it hasn't been tested there.
 - Without `sqlite3`, Codex conversations are found from the command line and the tab title only.
 - Agents resume with their default options: flags such as `--model` or a permission mode aren't carried over.
-- Only Claude Code and Codex for now (others can be added: see [Adding an agent](#adding-an-agent)), and only panes running zsh, bash or fish.
+- Claude Code, Codex, Pi and Pi-Bolt are supported; others can be added (see [Adding an agent](#adding-an-agent)). Only panes running zsh, bash or fish are resumed.
 - A pane closed while Rex was down isn't brought back.
 - A shell left in vi command mode (not insert mode) may not take the typed line correctly.
 - A folder whose path holds a backslash isn't restored, because fish reads single-quoted backslashes differently from zsh and bash.
 - Two Codex panes in the same folder are told apart only by their conversation names. If both are unnamed or share a name, the pane keeps the last ID it was sure of, or isn't recorded. A Codex `SessionStart` hook can't fix this: Codex's shared background service runs hooks with the environment of whichever pane started it, so a hook can't tell which pane it's for.
-- `CLAUDE_CONFIG_DIR` and `CODEX_HOME` are read from the Rex server's environment, not from each agent's.
+- Two Pi panes in the same folder are told apart only by which conversation was written since each started. If both have written since, the pane keeps the last ID it was sure of, or isn't recorded; a `--session <id>`, `--session-id <id>` or `--continue` on the command line still tells. A `--session` given as a partial ID isn't resolved before the first message.
+- `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and Pi's `PI_CODING_AGENT_DIR` / `PI_CODING_AGENT_SESSION_DIR` are read from the Rex server's environment, not from each agent's.
 - Codex's database and index are Codex's own formats and may change between versions. Each has a fallback, and the log says when one is used.
 - `rex config check` runs `init.lua`, so it starts a watcher too. That one replaces the running watcher, which is harmless.
 
@@ -134,6 +137,8 @@ agents/
   init.lua                the list of agents to load
   claude/claude.lua       Claude Code
   codex/codex.lua         Codex, with its helpers beside it:
+  pi/pi.lua               Pi
+  pi-bolt/pi-bolt.lua     Pi-Bolt, with Pi's detection
   codex/command_line.lua    what a Codex process's command line says
   codex/threads.lua         choosing which thread a Codex TUI is on
   codex/database.lua        reading Codex's thread database

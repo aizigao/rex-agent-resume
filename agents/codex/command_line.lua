@@ -1,6 +1,6 @@
--- agents/codex/command_line.lua: what a Codex process's command line says: how
--- long it has run, and which conversation `codex resume` named. Used only by
--- agents/codex/codex.lua.
+-- agents/codex/command_line.lua: what an agent process's command line says: how
+-- long it has run, and which conversation `codex resume` named. Used by
+-- agents/codex/codex.lua and agents/pi/pi.lua.
 
 local shell = ...
 

@@ -1,8 +1,8 @@
 # rex-agent-resume
 
-![Rex restarts, then Claude Code and Codex resume in their panes](assets/demo.gif)
+![Rex restarts, then Claude Code, Codex and Pi resume in their panes](assets/demo.gif)
 
-Brings your Claude Code and Codex conversations back into their [Rex](https://www.superlogical.com/rex) panes after Rex is stopped completely and started again.
+Brings your Claude Code, Codex, Pi and Pi-Bolt conversations back into their [Rex](https://www.superlogical.com/rex) panes after Rex is stopped completely and started again.
 
 Rex brings back your sessions, tabs, splits and each pane's folder, but not the programs that ran in them: you get plain shells. This tool remembers which conversation ran in which pane, and once Rex is back, types the command that resumes it:
 
@@ -10,17 +10,17 @@ Rex brings back your sessions, tabs, splits and each pane's folder, but not the 
 cd '/Users/you/code/app' && claude --resume 3f2a1b4c-5d6e-4f70-8192-a3b4c5d6e7f8
 ```
 
-It works however the agent was started: `claude`, `claude --resume …`, `codex`, `codex resume <id>` or `codex resume <name>`.
+It works however the agent was started: `claude`, `claude --resume …`, `codex`, `codex resume <id>`, `codex resume <name>`, `pi` or `pi-bolt`. Pi resumes with `pi --session <id>`, using the UUID of the conversation it wrote in its session directory since starting (or the one its command line names); Pi-Bolt resumes the same way with `pi-bolt --session <id>`.
 
 Rex 1.0 and later resumes Claude Code itself, so this tool now mostly brings back Codex. It leaves every pane Rex resumes alone (`rex config check` lists what Rex resumes).
 
 ## Requirements
 
 - Rex, with its server restoring your sessions (the default).
-- Claude Code and/or Codex, on the `PATH` of a new shell.
+- Claude Code, Codex and/or Pi (or Pi-Bolt), on the `PATH` of a new shell.
 - `sqlite3` for the best Codex results (macOS includes it).
 
-Tested on macOS with Rex 1.0.1, Claude Code 2.1 and Codex 0.167 to 0.174.
+Tested on macOS with Rex 1.0.1, Claude Code 2.1 and Codex 0.167 to 0.174. Pi support uses its `--session` CLI option.
 
 ## Install
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add Pi support: identify the active session from the JSONL file written since that Pi process started (or the one its command line names), and resume it with `pi --session <id>`.
+- Add Pi-Bolt support: Pi-Bolt uses the same session folders and detection as Pi and resumes with `pi-bolt --session <id>`.
+
 ## 0.2.0 (2026-12-06)
 
 - Leaves alone a pane that Rex starts a program in again itself (Program Resume, Rex 1.0 and later), so a conversation is never resumed twice. Rex 1.0 resumes Claude Code itself; Codex is still resumed by this tool.

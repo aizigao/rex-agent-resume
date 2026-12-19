@@ -6,7 +6,7 @@
 -- (`local shell, folder = ...`), so it can load helper files from its folder.
 -- Those helpers are the agent's own: nothing else uses them.
 
-local AGENTS = { "claude", "codex" }
+local AGENTS = { "claude", "codex", "pi", "pi-bolt" }
 
 local dir = (debug.getinfo(1, "S").source:gsub("^@", "")):match("^(.*)/[^/]*$") or "."
 
